@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>SchoolDesk</title>
+<style>
+:root {
+--bg-main: #0f172a;
+--bg-card: #1e293b;
+--bg-subtle: #334155;
+--text-main: #f8fafc;
+--text-muted: #94a3b8;
+--accent: #3b82f6;
+--accent-hover: #2563eb;
+--danger: #ef4444;
+--success: #22c55e;
+--warning: #f59e0b;
+--border: #475569;
+}
+* {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+font-family: Arial, sans-serif;
+}
+body {
+background-color: var(--bg-main);
+color: var(--text-main);
+display: flex;
+height: 100vh;
+overflow: hidden;
+}
+#sidebar {
+width: 250px;
+background-color: var(--bg-card);
+border-right: 1px solid var(--border);
+display: flex;
+flex-direction: column;
+}
+.sidebar-header {
+padding: 20px;
+font-size: 20px;
+font-weight: bold;
+border-bottom: 1px solid var(--border);
+color: var(--accent);
+}
+.sidebar-menu {
+list-style: none;
+padding: 10px;
+overflow-y: auto;
+flex: 1;
+}
+.sidebar-item {
+padding: 12px 15px;
+margin-bottom: 5px;
+border-radius: 6px;
+cursor: pointer;
+color: var(--text-muted);
+font-weight: bold;
+transition: background 0.2s, color 0.2s;
+}
+.sidebar-item:hover, .sidebar-item.active {
+background-color: var(--bg-subtle);
+color: var(--text-main);
+}
+.sidebar-footer {
+padding: 15px;
+border-top: 1px solid var(--border);
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+#main-content {
+flex: 1;
+display: flex;
+flex-direction: column;
+overflow: hidden;
+}
+.topbar {
+height: 60px;
+background-color: var(--bg-card);
+border-bottom: 1px solid var(--border);
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 0 20px;
+}
+.topbar-title {
+font-size: 18px;
+font-weight: bold;
+}
+.view-container {
+flex: 1;
+padding: 20px;
+overflow-y: auto;
+display: none;
+}
+.view-container.active {
+display: block;
+}
+.card {
+background-color: var(--bg-card);
+border: 1px solid var(--border);
+border-radius: 8px;
+padding: 20px;
+margin-bottom: 20px;
+}
+.row {
+display: flex;
+gap: 20px;
+margin-bottom: 20px;
+}
+.col {
+flex: 1;
+}
+.btn {
+background-color: var(--accent);
+color: white;
+border: none;
+padding: 8px 16px;
+border-radius: 4px;
+cursor: pointer;
+font-weight: bold;
+}
+.btn:hover {
+background-color: var(--accent-hover);
+}
+.btn-danger {
+background-color: var(--danger);
+}
+.btn-secondary {
+background-color: var(--bg-subtle);
+color: var(--text-main);
+}
+.table-wrapper {
+overflow-x: auto;
+}
+table {
+width: 100%;
+border-collapse: collapse;
+margin-top: 10px;
+}
+th, td {
+padding: 12px;
+text-align: left;
+border-bottom: 1px solid var(--border);
+}
+th {
+color: var(--text-muted);
+font-size: 14px;
+cursor: pointer;
+}
+tr:hover {
+background-color: var(--bg-subtle);
+}
+input, select {
+background-color: var(--bg-main);
+border: 1px solid var(--border);
+color: var(--text-main);
+padding: 8px 12px;
+border-radius: 4px;
+width: 100%;
+margin-top: 5px;
+margin-bottom: 15px;
+}
+label {
+font-size: 14px;
+color: var(--text-muted);
+display: block;
+}
+.modal-overlay {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background-color: rgba(0,0,0,0.7);
+display: flex;
+align-items: center;
+justify-content: center;
+z-index: 1000;
+display: none;
+}
+.modal {
+background-color: var(--bg-card);
+border: 1px solid var(--border);
+border-radius: 8px;
+width: 500px;
+max-width: 90%;
+max-height: 90vh;
+overflow-y: auto;
+padding: 20px;
+}
+.modal-header {
+font-size: 18px;
+font-weight: bold;
+margin-bottom: 15px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+.modal-close {
+cursor: pointer;
+color: var(--text-muted);
+font-size: 20px;
+}
+.toast-container {
+position: fixed;
+bottom: 20px;
+right: 20px;
+z-index: 2000;
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+.toast {
+background-color: var(--bg-card);
+border: 1px solid var(--border);
+padding: 12px 20px;
+border-radius: 6px;
+box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+font-size: 14px;
+animation: fadeIn 0.3s;
+}
+.toast-success {
+border-left: 4px solid var(--success);
+}
+.toast-danger {
+border-left: 4px solid var(--danger);
+}
+.stat-card {
+background-color: var(--bg-card);
+border: 1px solid var(--border);
+border-radius: 8px;
+padding: 20px;
+flex: 1;
+display: flex;
+flex-direction: column;
+}
+.stat-value {
+font-size: 28px;
+font-weight: bold;
+margin-top: 10px;
+color: var(--accent);
+}
+.badge {
+padding: 4px 8px;
+border-radius: 4px;
+font-size: 12px;
+font-weight: bold;
+display: inline-block;
+}
+.badge-success { background-color: rgba(34,197,94,0.2); color: var(--success); }
+.badge-danger { background-color: rgba(239,68,68,0.2); color: var(--danger); }
+.badge-warning { background-color: rgba(245,158,11,0.2); color: var(--warning); }
+.flex-row {
+display: flex;
+gap: 10px;
+align-items: center;
+}
+.space-between {
+justify-content: space-between;
+}
+@media print {
+body * {
+visibility: hidden;
+}
+#print-section, #print-section * {
+visibility: visible;
+}
+#print-section {
+position: absolute;
+left: 0;
+top: 0;
+width: 100%;
+background: white;
+color: black;
+padding: 40px;
+}
+}
+</style>
+</head>
+<body>
+<div id="sidebar">
+<div class="sidebar-header">SchoolDesk</div>
+<ul class="sidebar-menu" id="sidebar-menu">
+<li class="sidebar-item active" data-target="dashboard-view">Dashboard</li>
+<li class="sidebar-item" data-target="students-view">Students</li>
+<li class="sidebar-item" data-target="classes-view">Classes & Teachers</li>
+<li class="sidebar-item" data-target="attendance-view">Attendance</li>
+<li class="sidebar-item" data-target="grades-view">Grades</li>
+<li class="sidebar-item" data-target="fees-view">Fees</li>
+</ul>
+<div class="sidebar-footer">
+<button class="btn btn-secondary" id="export-btn">Export Backup</button>
+<button class="btn btn-secondary" id="import-btn">Import Backup</button>
+<button class="btn btn-danger" id="reset-btn">Reset Data</button>
+<input type="file" id="import-file" style="display: none;">
+</div>
+</div>
+<div id="main-content">
+<div class="topbar">
+<div class="topbar-title" id="topbar-title">Dashboard</div>
+<div id="topbar-actions"></div>
+</div>
+<div id="dashboard-view" class="view-container active"></div>
+<div id="students-view" class="view-container"></div>
+<div id="classes-view" class="view-container"></div>
+<div id="attendance-view" class="view-container"></div>
+<div id="grades-view" class="view-container"></div>
+<div id="fees-view" class="view-container"></div>
+</div>
+<div class="modal-overlay" id="global-modal">
+<div class="modal" id="modal-content">
+<div class="modal-header">
+<span id="modal-title">Modal Title</span>
+<span class="modal-close" id="modal-close-btn">&times;</span>
+</div>
+<div id="modal-body"></div>
+</div>
+</div>
+<div class="toast-container" id="toast-container"></div>
+<script>
+const DB_KEY = "schooldesk_db_v1";
+let db = {
+students: [],
+classes: [],
+teachers: [],
+attendance: [],
+grades: [],
+fees: []
+};
+function initDataStore() {
+let raw = localStorage.getItem(DB_KEY);
+if (!raw) {
+seedDemoData();
+} else {
+try {
+db = JSON.parse(raw);
+} catch (e) {
+seedDemoData();
+}
+}
+}
+function saveDb() {
+localStorage.setItem(DB_KEY, JSON.stringify(db));
+}
+function seedDemoData() {
+db.teachers = [
+{ id: "t1", name: "Alice Smith", email: "alice@school.com", subject: "Math" },
+{ id: "t2", name: "Bob Jones", email: "bob@school.com", subject: "Science" },
+{ id: "t3", name: "Carol White", email: "carol@school.com", subject: "Literature" }
+];
+db.classes = [
+{ id: "c1", name: "Grade 10A", teacherId: "t1", room: "101" },
+{ id: "c2", name: "Grade 10B", teacherId: "t2", room: "102" },
+{ id: "c3", name: "Grade 11A", teacherId: "t3", room: "103" }
+];
+db.students = [
+{ id: "s1", name: "John Doe", classId: "c1", email: "john@student.com", phone: "555-0101" },
+{ id: "s2", name: "Jane Smith", classId: "c1", email: "jane@student.com", phone: "555-0102" },
+{ id: "s3", name: "Sam Brown", classId: "c1", email: "sam@student.com", phone: "555-0103" },
+{ id: "s4", name: "Lisa Ray", classId: "c1", email: "lisa@student.com", phone: "555-0104" },
+{ id: "s5", name: "Mark Green", classId: "c2", email: "mark@student.com", phone: "555-0201" },
+{ id: "s6", name: "Emma Watson", classId: "c2", email: "emma@student.com", phone: "555-0202" },
+{ id: "s7", name: "Chris Pine", classId: "c2", email: "chris@student.com", phone: "555-0203" },
+{ id: "s8", name: "Anna Taylor", classId: "c2", email: "anna@student.com", phone: "555-0204" },
+{ id: "s9", name: "Tom Hardy", classId: "c3", email: "tom@student.com", phone: "555-0301" },
+{ id: "s10", name: "Zendaya Coleman", classId: "c3", email: "zendaya@student.com", phone: "555-0302" },
+{ id: "s11", name: "Timothee Chalamet", classId: "c3", email: "tim@student.com", phone: "555-0303" },
+{ id: "s12", name: "Florence Pugh", classId: "c3", email: "florence@student.com", phone: "555-0304" }
+];
+db.attendance = [
+{ id: "a1", studentId: "s1", date: "2023-10-01", status: "Present" },
+{ id: "a2", studentId: "s2", date: "2023-10-01", status: "Present" },
+{ id: "a3", studentId: "s3", date: "2023-10-01", status: "Absent" },
+{ id: "a4", studentId: "s4", date: "2023-10-01", status: "Late" }
+];
+db.grades = [
+{ id: "g1", studentId: "s1", subject: "Math", term: "Term 1", score: 85 },
+{ id: "g2", studentId: "s1", subject: "Science", term: "Term 1", score: 90 },
+{ id: "g3", studentId: "s2", subject: "Math", term: "Term 1", score: 78 },
+{ id: "g4", studentId: "s2", subject: "Science", term: "Term 1", score: 82 }
+];
+db.fees = [
+{ id: "f1", studentId: "s1", total: 1000, paid: 1000, status: "Paid" },
+{ id: "f2", studentId: "s2", total: 1000, paid: 500, status: "Partial" },
+{ id: "f3", studentId: "s3", total: 1000, paid: 0, status: "Overdue" },
+{ id: "f4", studentId: "s4", total: 1000, paid: 1000, status: "Paid" },
+{ id: "f5", studentId: "s5", total: 1000, paid: 200, status: "Overdue" },
+{ id: "f6", studentId: "s6", total: 1000, paid: 1000, status: "Paid" }
+];
+saveDb();
+}
+function addRecord(collection, item) {
+item.id = "_" + Math.random().toString(36).substr(2, 9);
+db[collection].push(item);
+saveDb();
+return item;
+}
+function updateRecord(collection, id, updatedData) {
+let index = db[collection].findIndex(function(item) {
+return item.id === id;
+});
+if (index !== -1) {
+db[collection][index] = Object.assign({}, db[collection][index], updatedData);
+saveDb();
+return db[collection][index];
+}
+return null;
+}
+function removeRecord(collection, id) {
+db[collection] = db[collection].filter(function(item) {
+return item.id !== id;
+});
+saveDb();
+}
+function listRecords(collection) {
+return db[collection];
+}
+function formatMoney(amount) {
+return "$" + Number(amount).toFixed(2);
+}
+function showToast(message, type) {
+let container = document.getElementById("toast-container");
+let toast = document.createElement("div");
+toast.className = "toast " + (type === "danger" ? "toast-danger" : "toast-success");
+toast.textContent = message;
+container.appendChild(toast);
+setTimeout(function() {
+toast.remove();
+}, 3000);
+}
+function showConfirm(message, onConfirm) {
+let body = document.getElementById("modal-body");
+body.innerHTML = "";
+let p = document.createElement("p");
+p.textContent = message;
+p.style.marginBottom = "20px";
+body.appendChild(p);
+let btnRow = document.createElement("div");
+btnRow.className = "flex-row space-between";
+let yesBtn = document.createElement("button");
+yesBtn.className = "btn btn-danger";
+yesBtn.textContent = "Confirm";
+yesBtn.onclick = function() {
+closeModal();
+onConfirm();
+};
+let noBtn = document.createElement("button");
+noBtn.className = "btn btn-secondary";
+noBtn.textContent = "Cancel";
+noBtn.onclick = function() {
+closeModal();
+};
+btnRow.appendChild(noBtn);
+btnRow.appendChild(yesBtn);
+body.appendChild(btnRow);
+openModal("Confirm Action");
+}
+function openModal(title) {
+document.getElementById("modal-title").textContent = title;
+document.getElementById("global-modal").style.display = "flex";
+}
+function closeModal() {
+document.getElementById("global-modal").style.display = "none";
+}
+document.getElementById("modal-close-btn").onclick = closeModal;
+function buildTable(headers, rowsData) {
+let wrapper = document.createElement("div");
+wrapper.className = "table-wrapper";
+let table = document.createElement("table");
+let thead = document.createElement("thead");
+let headerRow = document.createElement("tr");
+headers.forEach(function(h) {
+let th = document.createElement("th");
+th.textContent = h;
+headerRow.appendChild(th);
+});
+thead.appendChild(headerRow);
+table.appendChild(thead);
+let tbody = document.createElement("tbody");
+rowsData.forEach(function(rowData) {
+let tr = document.createElement("tr");
+rowData.forEach(function(cellData) {
+let td = document.createElement("td");
+if (cellData instanceof Node) {
+td.appendChild(cellData);
+} else {
+td.textContent = cellData;
+}
+tr.appendChild(td);
+});
+tbody.appendChild(tr);
+});
+table.appendChild(tbody);
+wrapper.appendChild(table);
+return wrapper;
+}
+function calculateAttendanceRate(studentId) {
+let records = db.attendance.filter(function(a) {
+return a.studentId === studentId;
+});
+if (records.length === 0) return 100;
+let present = records.filter(function(a) {
+return a.status === "Present" || a.status === "Late";
+}).length;
+return Math.round((present / records.length) * 100);
+}
+function calculateAverageGrade(studentId) {
+let grades = db.grades.filter(function(g) {
+return g.studentId === studentId;
+});
+if (grades.length === 0) return 0;
+let sum = grades.reduce(function(acc, g) {
+return acc + Number(g.score);
+}, 0);
+return Math.round(sum / grades.length);
+}
+function getFeeBalance(studentId) {
+let fee = db.fees.find(function(f) {
+return f.studentId === studentId;
+});
+if (!fee) return 0;
+return fee.total - fee.paid;
+}
+function renderStudentsView() {
+let view = document.getElementById("students-view");
+view.innerHTML = "";
+let topRow = document.createElement("div");
+topRow.className = "flex-row space-between";
+let searchInput = document.createElement("input");
+searchInput.placeholder = "Search students...";
+searchInput.style.width = "250px";
+let classSelect = document.createElement("select");
+let defaultOpt = document.createElement("option");
+defaultOpt.value = "";
+defaultOpt.textContent = "All Classes";
+classSelect.appendChild(defaultOpt);
+db.classes.forEach(function(c) {
+let opt = document.createElement("option");
+opt.value = c.id;
+opt.textContent = c.name;
+classSelect.appendChild(opt);
+});
+classSelect.style.width = "200px";
+let addBtn = document.createElement("button");
+addBtn.className = "btn";
+addBtn.textContent = "Add Student";
+addBtn.onclick = function() {
+openStudentModal(null);
+};
+let leftGroup = document.createElement("div");
+leftGroup.className = "flex-row";
+leftGroup.appendChild(searchInput);
+leftGroup.appendChild(classSelect);
+topRow.appendChild(leftGroup);
+topRow.appendChild(addBtn);
+view.appendChild(topRow);
+let tableContainer = document.createElement("div");
+view.appendChild(tableContainer);
+function updateTable() {
+let text = searchInput.value.toLowerCase();
+let classId = classSelect.value;
+let filtered = db.students.filter(function(s) {
+let matchText = s.name.toLowerCase().includes(text) || s.email.toLowerCase().includes(text);
+let matchClass = classId === "" || s.classId === classId;
+return matchText && matchClass;
+});
+let headers = ["Name", "Class", "Email", "Phone", "Attendance", "Avg Grade", "Fee Balance", "Actions"];
+let rows = filtered.map(function(s) {
+let cls = db.classes.find(function(c) {
+return c.id === s.classId;
+});
+let className = cls ? cls.name : "Unassigned";
+let attRate = calculateAttendanceRate(s.id) + "%";
+let avgGrade = calculateAverageGrade(s.id);
+let feeBal = formatMoney(getFeeBalance(s.id));
+let actionsDiv = document.createElement("div");
+actionsDiv.className = "flex-row";
+let profBtn = document.createElement("button");
+profBtn.className = "btn btn-secondary";
+profBtn.textContent = "Profile";
+profBtn.onclick = function() {
+openStudentProfile(s.id);
+};
+let editBtn = document.createElement("button");
+editBtn.className = "btn";
+editBtn.textContent = "Edit";
+editBtn.onclick = function() {
+openStudentModal(s);
+};
+let delBtn = document.createElement("button");
+delBtn.className = "btn btn-danger";
+delBtn.textContent = "Delete";
+delBtn.onclick = function() {
+showConfirm("Delete student " + s.name + "?", function() {
+removeRecord("students", s.id);
+showToast("Student deleted", "success");
+renderStudentsView();
+});
+};
+actionsDiv.appendChild(profBtn);
+actionsDiv.appendChild(editBtn);
+actionsDiv.appendChild(delBtn);
+return [s.name, className, s.email, s.phone, attRate, avgGrade, feeBal, actionsDiv];
+});
+tableContainer.innerHTML = "";
+tableContainer.appendChild(buildTable(headers, rows));
+}
+searchInput.oninput = updateTable;
+classSelect.onchange = updateTable;
+updateTable();
+}
+function openStudentModal(student) {
+let isEdit = student !== null;
+let body = document.getElementById("modal-body");
+body.innerHTML = "";
+let nameLabel = document.createElement("label");
+nameLabel.textContent = "Full Name";
+let nameInput = document.createElement("input");
+nameInput.value = isEdit ? student.name : "";
+let classLabel = document.createElement("label");
+classLabel.textContent = "Class";
+let classInput = document.createElement("select");
+db.classes.forEach(function(c) {
+let opt = document.createElement("option");
+opt.value = c.id;
+opt.textContent = c.name;
+if (isEdit && student.classId === c.id) opt.selected = true;
+classInput.appendChild(opt);
+});
+let emailLabel = document.createElement("label");
+emailLabel.textContent = "Email";
+let emailInput = document.createElement("input");
+emailInput.value = isEdit ? student.email : "";
+let phoneLabel = document.createElement("label");
+phoneLabel.textContent = "Phone";
+let phoneInput = document.createElement("input");
+phoneInput.value = isEdit ? student.phone : "";
+let saveBtn = document.createElement("button");
+saveBtn.className = "btn";
+saveBtn.textContent = "Save Student";
+saveBtn.onclick = function() {
+let name = nameInput.value.trim();
+let classId = classInput.value;
+let email = emailInput.value.trim();
+let phone = phoneInput.value.trim();
+if (!name) {
+showToast("Name is required", "danger");
+return;
+}
+if (isEdit) {
+updateRecord("students", student.id, { name: name, classId: classId, email: email, phone: phone });
+showToast("Student updated", "success");
+} else {
+let newStudent = addRecord("students", { name: name, classId: classId, email: email, phone: phone });
+addRecord("fees", { studentId: newStudent.id, total: 1000, paid: 0, status: "Overdue" });
+showToast("Student added", "success");
+}
+closeModal();
+renderStudentsView();
+};
+body.appendChild(nameLabel);
+body.appendChild(nameInput);
+body.appendChild(classLabel);
+body.appendChild(classInput);
+body.appendChild(emailLabel);
+body.appendChild(emailInput);
+body.appendChild(phoneLabel);
+body.appendChild(phoneInput);
+body.appendChild(saveBtn);
+openModal(isEdit ? "Edit Student" : "Add Student");
+}
+function openStudentProfile(studentId) {
+let student = db.students.find(function(s) {
+return s.id === studentId;
+});
+if (!student) return;
+let body = document.getElementById("modal-body");
+body.innerHTML = "";
+let cls = db.classes.find(function(c) {
+return c.id === student.classId;
+});
+let card = document.createElement("div");
+card.className = "card";
+let h = document.createElement("h3");
+h.textContent = student.name;
+let pCls = document.createElement("p");
+pCls.textContent = "Class: " + (cls ? cls.name : "None");
+let pEmail = document.createElement("p");
+pEmail.textContent = "Email: " + student.email;
+let pPhone = document.createElement("p");
+pPhone.textContent = "Phone: " + student.phone;
+let pAtt = document.createElement("p");
+pAtt.textContent = "Attendance Rate: " + calculateAttendanceRate(student.id) + "%";
+let pAvg = document.createElement("p");
+pAvg.textContent = "Average Grade: " + calculateAverageGrade(student.id);
+let pFee = document.createElement("p");
+pFee.textContent = "Fee Balance: " + formatMoney(getFeeBalance(student.id));
+card.appendChild(h);
+card.appendChild(pCls);
+card.appendChild(pEmail);
+card.appendChild(pPhone);
+card.appendChild(pAtt);
+card.appendChild(pAvg);
+card.appendChild(pFee);
+body.appendChild(card);
+openModal("Student Profile");
+}
+function renderClassesView() {
+let view = document.getElementById("classes-view");
+view.innerHTML = "";
+let row = document.createElement("div");
+row.className = "row";
+let colClasses = document.createElement("div");
+colClasses.className = "col";
+let classHeader = document.createElement("div");
+classHeader.className = "flex-row space-between";
+let h1 = document.createElement("h3");
+h1.textContent = "Classes";
+let addClassBtn = document.createElement("button");
+addClassBtn.className = "btn";
+addClassBtn.textContent = "Add Class";
+addClassBtn.onclick = function() {
+openClassModal(null);
+};
+classHeader.appendChild(h1);
+classHeader.appendChild(addClassBtn);
+colClasses.appendChild(classHeader);
+let classTableDiv = document.createElement("div");
+colClasses.appendChild(classTableDiv);
+let colTeachers = document.createElement("div");
+colTeachers.className = "col";
+let teacherHeader = document.createElement("div");
+teacherHeader.className = "flex-row space-between";
+let h2 = document.createElement("h3");
+h2.textContent = "Teachers";
+let addTeacherBtn = document.createElement("button");
+addTeacherBtn.className = "btn";
+addTeacherBtn.textContent = "Add Teacher";
+addTeacherBtn.onclick = function() {
+openTeacherModal(null);
+};
+teacherHeader.appendChild(h2);
+teacherHeader.appendChild(addTeacherBtn);
+colTeachers.appendChild(teacherHeader);
+let teacherTableDiv = document.createElement("div");
+colTeachers.appendChild(teacherTableDiv);
+row.appendChild(colClasses);
+row.appendChild(colTeachers);
+view.appendChild(row);
+function updateTables() {
+let classHeaders = ["Name", "Teacher", "Room", "Size", "Actions"];
+let classRows = db.classes.map(function(c) {
+let teacher = db.teachers.find(function(t) {
+return t.id === c.teacherId;
+});
+let teacherName = teacher ? teacher.name : "Unassigned";
+let size = db.students.filter(function(s) {
+return s.classId === c.id;
+}).length;
+let act = document.createElement("div");
+act.className = "flex-row";
+let editBtn = document.createElement("button");
+editBtn.className = "btn";
+editBtn.textContent = "Edit";
+editBtn.onclick = function() {
+openClassModal(c);
+};
+let delBtn = document.createElement("button");
+delBtn.className = "btn btn-danger";
+delBtn.textContent = "Delete";
+delBtn.onclick = function() {
+showConfirm("Delete class " + c.name + "?", function() {
+removeRecord("classes", c.id);
+showToast("Class deleted", "success");
+renderClassesView();
+});
+};
+act.appendChild(editBtn);
+act.appendChild(delBtn);
+return [c.name, teacherName, c.room, size, act];
+});
+classTableDiv.innerHTML = "";
+classTableDiv.appendChild(buildTable(classHeaders, classRows));
+let teacherHeaders = ["Name", "Subject", "Email", "Actions"];
+let teacherRows = db.teachers.map(function(t) {
+let act = document.createElement("div");
+act.className = "flex-row";
+let editBtn = document.createElement("button");
+editBtn.className = "btn";
+editBtn.textContent = "Edit";
+editBtn.onclick = function() {
+openTeacherModal(t);
+};
+let delBtn = document.createElement("button");
+delBtn.className = "btn btn-danger";
+delBtn.textContent = "Delete";
+delBtn.onclick = function() {
+showConfirm("Delete teacher " + t.name + "?", function() {
+removeRecord("teachers", t.id);
+showToast("Teacher deleted", "success");
+renderClassesView();
+});
+};
+act.appendChild(editBtn);
+act.appendChild(delBtn);
+return [t.name, t.subject, t.email, act];
+});
+teacherTableDiv.innerHTML = "";
+teacherTableDiv.appendChild(buildTable(teacherHeaders, teacherRows));
+}
+updateTables();
+}
+function openClassModal(cls) {
+let isEdit = cls !== null;
+let body = document.getElementById("modal-body");
+body.innerHTML = "";
+let nameLabel = document.createElement("label");
+nameLabel.textContent = "Class Name";
+let nameInput = document.createElement("input");
+nameInput.value = isEdit ? cls.name : "";
+let teacherLabel = document.createElement("label");
+teacherLabel.textContent = "Assigned Teacher";
+let teacherInput = document.createElement("select");
+let noneOpt = document.createElement("option");
+noneOpt.value = "";
+noneOpt.textContent = "None";
+teacherInput.appendChild(noneOpt);
+db.teachers.forEach(function(t) {
+let opt = document.createElement("option");
+opt.value = t.id;
+opt.textContent = t.name;
+if (isEdit && cls.teacherId === t.id) opt.selected = true;
+teacherInput.appendChild(opt);
+});
+let roomLabel = document.createElement("label");
+roomLabel.textContent = "Room Number";
+let roomInput = document.createElement("input");
+roomInput.value = isEdit ? cls.room : "";
+let saveBtn = document.createElement("button");
+saveBtn.className = "btn";
+saveBtn.textContent = "Save Class";
+saveBtn.onclick = function() {
+let name = nameInput.value.trim();
+let teacherId = teacherInput.value;
+let room = roomInput.value.trim();
+if (!name) {
+showToast("Name is required", "danger");
+return;
+}
+if (isEdit) {
+updateRecord("classes", cls.id, { name: name, teacherId: teacherId, room: room });
+showToast("Class updated", "success");
+} else {
+addRecord("classes", { name: name, teacherId: teacherId, room: room });
+showToast("Class added", "success");
+}
+closeModal();
+renderClassesView();
+};
+body.appendChild(nameLabel);
+body.appendChild(nameInput);
+body.appendChild(teacherLabel);
+body.appendChild(teacherInput);
+body.appendChild(roomLabel);
+body.appendChild(roomInput);
+body.appendChild(saveBtn);
+openModal(isEdit ? "Edit Class" : "Add Class");
+}
+function openTeacherModal(teacher) {
+let isEdit = teacher !== null;
+let body = document.getElementById("modal-body");
+body.innerHTML = "";
+let nameLabel = document.createElement("label");
+nameLabel.textContent = "Teacher Name";
+let nameInput = document.createElement("input");
+nameInput.value = isEdit ? teacher.name : "";
+let subLabel = document.createElement("label");
+subLabel.textContent = "Subject";
+let subInput = document.createElement("input");
+subInput.value = isEdit ? teacher.subject : "";
+let emailLabel = document.createElement("label");
+emailLabel.textContent = "Email";
+let emailInput = document.createElement("input");
+emailInput.value = isEdit ? teacher.email : "";
+let saveBtn = document.createElement("button");
+saveBtn.className = "btn";
+saveBtn.textContent = "Save Teacher";
+saveBtn.onclick = function() {
+let name = nameInput.value.trim();
+let subject = subInput.value.trim();
+let email = emailInput.value.trim();
+if (!name) {
+showToast("Name is required", "danger");
+return;
+}
+if (isEdit) {
+updateRecord("teachers", teacher.id, { name: name, subject: subject, email: email });
+showToast("Teacher updated", "success");
+} else {
+addRecord("teachers", { name: name, subject: subject, email: email });
+showToast("Teacher added", "success");
+}
+closeModal();
+renderClassesView();
+};
+body.appendChild(nameLabel);
+body.appendChild(nameInput);
+body.appendChild(subLabel);
+body.appendChild(subInput);
+body.appendChild(emailLabel);
+body.appendChild(emailInput);
+body.appendChild(saveBtn);
+openModal(isEdit ? "Edit Teacher" : "Add Teacher");
+}
+function renderAttendanceView() {
+let view = document.getElementById("attendance-view");
+view.innerHTML = "";
+let topRow = document.createElement("div");
+topRow.className = "flex-row space-between";
+let dateInput = document.createElement("input");
+dateInput.type = "date";
+dateInput.value = new Date().toISOString().split("T")[0];
+dateInput.style.width = "200px";
+let classSelect = document.createElement("select");
+db.classes.forEach(function(c) {
+let opt = document.createElement("option");
+opt.value = c.id;
+opt.textContent = c.name;
+classSelect.appendChild(opt);
+});
+classSelect.style.width = "200px";
+let leftGroup = document.createElement("div");
+leftGroup.className = "flex-row";
+leftGroup.appendChild(dateInput);
+leftGroup.appendChild(classSelect);
+topRow.appendChild(leftGroup);
+view.appendChild(topRow);
+let tableContainer = document.createElement("div");
+view.appendChild(tableContainer);
+function updateAttendanceTable() {
+let date = dateInput.value;
+let classId = classSelect.value;
+let students = db.students.filter(function(s) {
+return s.classId === classId;
+});
+let headers = ["Student Name", "Status", "Action"];
+let rows = students.map(function(s) {
+let existing = db.attendance.find(function(a) {
+return a.studentId === s.id && a.date === date;
+});
+let currentStatus = existing ? existing.status : "Present";
+let select = document.createElement("select");
+["Present", "Absent", "Late"].forEach(function(st) {
+let opt = document.createElement("option");
+opt.value = st;
+opt.textContent = st;
+if (st === currentStatus) opt.selected = true;
+select.appendChild(opt);
+});
+let saveBtn = document.createElement("button");
+saveBtn.className = "btn";
+saveBtn.textContent = "Save";
+saveBtn.onclick = function() {
+let status = select.value;
+if (existing) {
+updateRecord("attendance", existing.id, { status: status });
+} else {
+addRecord("attendance", { studentId: s.id, date: date, status: status });
+}
+showToast("Attendance saved for " + s.name, "success");
+};
+let actDiv = document.createElement("div");
+actDiv.className = "flex-row";
+actDiv.appendChild(select);
+actDiv.appendChild(saveBtn);
+return [s.name, currentStatus, actDiv];
+});
+tableContainer.innerHTML = "";
+tableContainer.appendChild(buildTable(headers, rows));
+}
+dateInput.onchange = updateAttendanceTable;
+classSelect.onchange = updateAttendanceTable;
+updateAttendanceTable();
+}
+function renderGradesView() {
+let view = document.getElementById("grades-view");
+view.innerHTML = "";
+let topRow = document.createElement("div");
+topRow.className = "flex-row space-between";
+let classSelect = document.createElement("select");
+db.classes.forEach(function(c) {
+let opt = document.createElement("option");
+opt.value = c.id;
+opt.textContent = c.name;
+classSelect.appendChild(opt);
+});
+classSelect.style.width = "200px";
+let addGradeBtn = document.createElement("button");
+addGradeBtn.className = "btn";
+addGradeBtn.textContent = "Add Grade Record";
+addGradeBtn.onclick = function() {
+openGradeModal();
+};
+topRow.appendChild(classSelect);
+topRow.appendChild(addGradeBtn);
+view.appendChild(topRow);
+let tableContainer = document.createElement("div");
+view.appendChild(tableContainer);
+function updateGradesTable() {
+let classId = classSelect.value;
+let students = db.students.filter(function(s) {
+return s.classId === classId;
+});
+let headers = ["Student Name", "Average Score", "Report Card"];
+let rows = students.map(function(s) {
+let avg = calculateAverageGrade(s.id);
+let repBtn = document.createElement("button");
+repBtn.className = "btn";
+repBtn.textContent = "Print Report Card";
+repBtn.onclick = function() {
+openReportCardModal(s.id);
+};
+return [s.name, avg, repBtn];
+});
+tableContainer.innerHTML = "";
+tableContainer.appendChild(buildTable(headers, rows));
+}
+classSelect.onchange = updateGradesTable;
+updateGradesTable();
+}
+function openGradeModal() {
+let body = document.getElementById("modal-body");
+body.innerHTML = "";
+let studentLabel = document.createElement("label");
+studentLabel.textContent = "Student";
+let studentInput = document.createElement("select");
+db.students.forEach(function(s) {
+let opt = document.createElement("option");
+opt.value = s.id;
+opt.textContent = s.name;
+studentInput.appendChild(opt);
+});
+let subLabel = document.createElement("label");
+subLabel.textContent = "Subject";
+let subInput = document.createElement("input");
+let termLabel = document.createElement("label");
+termLabel.textContent = "Term";
+let termInput = document.createElement("select");
+["Term 1", "Term 2", "Term 3"].forEach(function(t) {
+let opt = document.createElement("option");
+opt.value = t;
+opt.textContent = t;
+termInput.appendChild(opt);
+});
+let scoreLabel = document.createElement("label");
+scoreLabel.textContent = "Score (0-100)";
+let scoreInput = document.createElement("input");
+scoreInput.type = "number";
+scoreInput.min = "0";
+scoreInput.max = "100";
+let saveBtn = document.createElement("button");
+saveBtn.className = "btn";
+saveBtn.textContent = "Save Grade";
+saveBtn.onclick = function() {
+let studentId = studentInput.value;
+let subject = subInput.value.trim();
+let term = termInput.value;
+let score = Number(scoreInput.value);
+if (!subject) {
+showToast("Subject is required", "danger");
+return;
+}
+addRecord("grades", { studentId: studentId, subject: subject, term: term, score: score });
+showToast("Grade added", "success");
+closeModal();
+renderGradesView();
+};
+body.appendChild(studentLabel);
+body.appendChild(studentInput);
+body.appendChild(subLabel);
+body.appendChild(subInput);
+body.appendChild(termLabel);
+body.appendChild(termInput);
+body.appendChild(scoreLabel);
+body.appendChild(scoreInput);
+body.appendChild(saveBtn);
+openModal("Add Grade");
+}
+function openReportCardModal(studentId) {
+let student = db.students.find(function(s) {
+return s.id === studentId;
+});
+if (!student) return;
+let cls = db.classes.find(function(c) {
+return c.id === student.classId;
+});
+let body = document.getElementById("modal-body");
+body.innerHTML = "";
+let printSec = document.createElement("div");
+printSec.id = "print-section";
+let h = document.createElement("h2");
+h.textContent = "School Report Card";
+let pName = document.createElement("p");
+pName.textContent = "Student Name: " + student.name;
+let pClass = document.createElement("p");
+pClass.textContent = "Class: " + (cls ? cls.name : "N/A");
+let grades = db.grades.filter(function(g) {
+return g.studentId === studentId;
+});
+let headers = ["Subject", "Term", "Score", "Grade"];
+let rows = grades.map(function(g) {
+let letter = "F";
+if (g.score >= 90) letter = "A";
+else if (g.score >= 80) letter = "B";
+else if (g.score >= 70) letter = "C";
+else if (g.score >= 60) letter = "D";
+return [g.subject, g.term, g.score, letter];
+});
+let table = buildTable(headers, rows);
+printSec.appendChild(h);
+printSec.appendChild(pName);
+printSec.appendChild(pClass);
+printSec.appendChild(table);
+let printBtn = document.createElement("button");
+printBtn.className = "btn";
+printBtn.textContent = "Print Report";
+printBtn.style.marginTop = "20px";
+printBtn.onclick = function() {
+window.print();
+};
+body.appendChild(printSec);
+body.appendChild(printBtn);
+openModal("Report Card");
+}
+function renderFeesView() {
+let view = document.getElementById("fees-view");
+view.innerHTML = "";
+let topRow = document.createElement("div");
+topRow.className = "flex-row space-between";
+let searchInput = document.createElement("input");
+searchInput.placeholder = "Search student fee...";
+searchInput.style.width = "250px";
+let statusSelect = document.createElement("select");
+let defOpt = document.createElement("option");
+defOpt.value = "";
+defOpt.textContent = "All Statuses";
+statusSelect.appendChild(defOpt);
+["Paid", "Partial", "Overdue"].forEach(function(st) {
+let opt = document.createElement("option");
+opt.value = st;
+opt.textContent = st;
+statusSelect.appendChild(opt);
+});
+statusSelect.style.width = "200px";
+let leftGroup = document.createElement("div");
+leftGroup.className = "flex-row";
+leftGroup.appendChild(searchInput);
+leftGroup.appendChild(statusSelect);
+topRow.appendChild(leftGroup);
+view.appendChild(topRow);
+let tableContainer = document.createElement("div");
+view.appendChild(tableContainer);
+function updateFeesTable() {
+let text = searchInput.value.toLowerCase();
+let statusFilter = statusSelect.value;
+let filtered = db.fees.filter(function(f) {
+let student = db.students.find(function(s) {
+return s.id === f.studentId;
+});
+if (!student) return false;
+let matchText = student.name.toLowerCase().includes(text);
+let matchStatus = statusFilter === "" || f.status === statusFilter;
+return matchText && matchStatus;
+});
+let headers = ["Student Name", "Total Fee", "Paid", "Balance", "Status", "Action"];
+let rows = filtered.map(function(f) {
+let student = db.students.find(function(s) {
+return s.id === f.studentId;
+});
+let name = student ? student.name : "Unknown";
+let total = formatMoney(f.total);
+let paid = formatMoney(f.paid);
+let balance = formatMoney(f.total - f.paid);
+let badge = document.createElement("span");
+badge.className = "badge " + (f.status === "Paid" ? "badge-success" : (f.status === "Partial" ? "badge-warning" : "badge-danger"));
+badge.textContent = f.status;
+let payBtn = document.createElement("button");
+payBtn.className = "btn";
+payBtn.textContent = "Record Payment";
+payBtn.onclick = function() {
+openPaymentModal(f.id);
+};
+return [name, total, paid, balance, badge, payBtn];
+});
+tableContainer.innerHTML = "";
+tableContainer.appendChild(buildTable(headers, rows));
+}
+searchInput.oninput = updateFeesTable;
+statusSelect.onchange = updateFeesTable;
+updateFeesTable();
+}
+function openPaymentModal(feeId) {
+let fee = db.fees.find(function(f) {
+return f.id === feeId;
+});
+if (!fee) return;
+let student = db.students.find(function(s) {
+return s.id === fee.studentId;
+});
+let body = document.getElementById("modal-body");
+body.innerHTML = "";
+let p = document.createElement("p");
+p.textContent = "Student: " + (student ? student.name : "Unknown");
+let pBalance = document.createElement("p");
+pBalance.textContent = "Current Balance: " + formatMoney(fee.total - fee.paid);
+let amtLabel = document.createElement("label");
+amtLabel.textContent = "Payment Amount";
+let amtInput = document.createElement("input");
+amtInput.type = "number";
+let saveBtn = document.createElement("button");
+saveBtn.className = "btn";
+saveBtn.textContent = "Process Payment";
+saveBtn.onclick = function() {
+let payment = Number(amtInput.value);
+if (payment <= 0) {
+showToast("Invalid amount", "danger");
+return;
+}
+let newPaid = fee.paid + payment;
+let newStatus = "Paid";
+if (newPaid < fee.total && newPaid > 0) newStatus = "Partial";
+if (newPaid === 0) newStatus = "Overdue";
+if (newPaid > fee.total) {
+newPaid = fee.total;
+}
+updateRecord("fees", fee.id, { paid: newPaid, status: newStatus });
+showToast("Payment recorded", "success");
+closeModal();
+renderFeesView();
+};
+body.appendChild(p);
+body.appendChild(pBalance);
+body.appendChild(amtLabel);
+body.appendChild(amtInput);
+body.appendChild(saveBtn);
+openModal("Record Payment");
+}
+function renderDashboardView() {
+let view = document.getElementById("dashboard-view");
+view.innerHTML = "";
+let statsRow = document.createElement("div");
+statsRow.className = "row";
+let totalStudents = db.students.length;
+let totalClasses = db.classes.length;
+let totalTeachers = db.teachers.length;
+let totalFeesCollected = db.fees.reduce(function(acc, f) {
+return acc + f.paid;
+}, 0);
+let stat1 = createStatCard("Total Students", totalStudents);
+let stat2 = createStatCard("Total Classes", totalClasses);
+let stat3 = createStatCard("Total Teachers", totalTeachers);
+let stat4 = createStatCard("Fees Collected", formatMoney(totalFeesCollected));
+statsRow.appendChild(stat1);
+statsRow.appendChild(stat2);
+statsRow.appendChild(stat3);
+statsRow.appendChild(stat4);
+view.appendChild(statsRow);
+let chartsRow = document.createElement("div");
+chartsRow.className = "row";
+let chartCard1 = document.createElement("div");
+chartCard1.className = "card col";
+let h1 = document.createElement("h3");
+h1.textContent = "Attendance by Class (%)";
+let canvas1 = document.createElement("canvas");
+canvas1.width = 400;
+canvas1.height = 200;
+chartCard1.appendChild(h1);
+chartCard1.appendChild(canvas1);
+let chartCard2 = document.createElement("div");
+chartCard2.className = "card col";
+let h2 = document.createElement("h3");
+h2.textContent = "Average Grade by Subject";
+let canvas2 = document.createElement("canvas");
+canvas2.width = 400;
+canvas2.height = 200;
+chartCard2.appendChild(h2);
+chartCard2.appendChild(canvas2);
+chartsRow.appendChild(chartCard1);
+chartsRow.appendChild(chartsRow.appendChild ? chartCard2 : chartCard2);
+view.appendChild(chartsRow);
+drawAttendanceChart(canvas1);
+drawGradesChart(canvas2);
+}
+function createStatCard(title, value) {
+let card = document.createElement("div");
+card.className = "stat-card";
+let titleEl = document.createElement("span");
+titleEl.textContent = title;
+titleEl.style.color = "var(--text-muted)";
+let valEl = document.createElement("div");
+valEl.className = "stat-value";
+valEl.textContent = value;
+card.appendChild(titleEl);
+card.appendChild(valEl);
+return card;
+}
+function drawAttendanceChart(canvas) {
+let ctx = canvas.getContext("2d");
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+let classData = db.classes.map(function(c) {
+let students = db.students.filter(function(s) {
+return s.classId === c.id;
+});
+if (students.length === 0) return { name: c.name, rate: 0 };
+let sum = students.reduce(function(acc, s) {
+return acc + calculateAttendanceRate(s.id);
+}, 0);
+return { name: c.name, rate: Math.round(sum / students.length) };
+});
+let barWidth = 50;
+let spacing = 30;
+let startX = 40;
+let maxHeight = 150;
+classData.forEach(function(item, index) {
+let x = startX + index * (barWidth + spacing);
+let h = (item.rate / 100) * maxHeight;
+let y = 170 - h;
+ctx.fillStyle = "#3b82f6";
+ctx.fillRect(x, y, barWidth, h);
+ctx.fillStyle = "#f8fafc";
+ctx.font = "12px Arial";
+ctx.fillText(item.name, x, 185);
+ctx.fillText(item.rate + "%", x + 10, y - 5);
+});
+}
+function drawGradesChart(canvas) {
+let ctx = canvas.getContext("2d");
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+let subjectsMap = {};
+db.grades.forEach(function(g) {
+if (!subjectsMap[g.subject]) {
+subjectsMap[g.subject] = { total: 0, count: 0 };
+}
+subjectsMap[g.subject].total += Number(g.score);
+subjectsMap[g.subject].count += 1;
+});
+let subjects = Object.keys(subjectsMap).map(function(sub) {
+return { name: sub, avg: Math.round(subjectsMap[sub].total / subjectsMap[sub].count) };
+});
+let barWidth = 50;
+let spacing = 30;
+let startX = 40;
+let maxHeight = 150;
+subjects.forEach(function(item, index) {
+let x = startX + index * (barWidth + spacing);
+let h = (item.avg / 100) * maxHeight;
+let y = 170 - h;
+ctx.fillStyle = "#22c55e";
+ctx.fillRect(x, y, barWidth, h);
+ctx.fillStyle = "#f8fafc";
+ctx.font = "12px Arial";
+ctx.fillText(item.name, x, 185);
+ctx.fillText(item.avg, x + 15, y - 5);
+});
+}
+let menuItems = document.querySelectorAll(".sidebar-item");
+menuItems.forEach(function(item) {
+item.onclick = function() {
+menuItems.forEach(function(m) { m.classList.remove("active"); });
+item.classList.add("active");
+let target = item.getAttribute("data-target");
+document.querySelectorAll(".view-container").forEach(function(v) {
+v.classList.remove("active");
+});
+let targetView = document.getElementById(target);
+targetView.classList.add("active");
+document.getElementById("topbar-title").textContent = item.textContent;
+if (target === "dashboard-view") renderDashboardView();
+if (target === "students-view") renderStudentsView();
+if (target === "classes-view") renderClassesView();
+if (target === "attendance-view") renderAttendanceView();
+if (target === "grades-view") renderGradesView();
+if (target === "fees-view") renderFeesView();
+};
+});
+document.getElementById("export-btn").onclick = function() {
+let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
+let dlAnchor = document.createElement("a");
+dlAnchor.setAttribute("href", dataStr);
+dlAnchor.setAttribute("download", "schooldesk_backup.json");
+document.body.appendChild(dlAnchor);
+dlAnchor.click();
+dlAnchor.remove();
+showToast("Backup exported successfully", "success");
+};
+let importFile = document.getElementById("import-file");
+document.getElementById("import-btn").onclick = function() {
+importFile.click();
+};
+importFile.onchange = function(e) {
+let file = e.target.files[0];
+if (!file) return;
+let reader = new FileReader();
+reader.onload = function(evt) {
+try {
+let parsed = JSON.parse(evt.target.result);
+if (parsed.students && parsed.classes) {
+db = parsed;
+saveDb();
+showToast("Data imported successfully", "success");
+location.reload();
+} else {
+showToast("Invalid backup file", "danger");
+}
+} catch (err) {
+showToast("Error parsing JSON", "danger");
+}
+};
+reader.readAsText(file);
+};
+document.getElementById("reset-btn").onclick = function() {
+showConfirm("Reset all data to default demo state?", function() {
+localStorage.removeItem(DB_KEY);
+location.reload();
+});
+};
+initDataStore();
+renderDashboardView();
+</script>
+</body>
+</html>
